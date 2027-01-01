@@ -1,0 +1,15 @@
+# ShellCheck policy for p6aws (zsh sources, checked as bash).
+# ShellCheck has no zsh dialect. Only zsh false positives are disabled here,
+# each with its reason; real findings are fixed in the code, one off
+# exceptions use a line level directive with a reason.
+# CI (p6-shell-lint) also passes -e SC1091,SC2016,SC2034,SC2155,SC3043.
+shell=bash
+
+# zsh does not word split or glob unquoted parameters; adding quotes would
+# change zsh empty argument elision.
+disable=SC2086
+
+# Globals and dynamically scoped locals are set in other sourced files. Here
+# the *_saved and *_source variables are read with local old="${X_saved}" and
+# created by p6_env_export "X_saved" (eval'd export) in the same function.
+disable=SC2154
