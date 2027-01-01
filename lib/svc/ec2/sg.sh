@@ -15,7 +15,7 @@
 p6_aws_svc_ec2_sgs_list() {
     local vpc_id="$1"
 
-    local tag_name=$(p6_aws_cli_jq_tag_name_get)
+    local tag_name="$(p6_aws_cli_jq_tag_name_get)"
 
     p6_aws_cli_cmd ec2 describe-security-groups \
         --output text \
@@ -73,10 +73,10 @@ p6_aws_svc_ec2_sg_id_from_sg_tag() {
     local tag_name="$1"
     local vpc_id="$2"
 
-    local sg_id=$(p6_aws_cli_cmd ec2 describe-security-groups \
+    local sg_id="$(p6_aws_cli_cmd ec2 describe-security-groups \
         --output text \
         --filters "Name=tag:Name,Values=${tag_name}" "Name=vpc-id,Values=${vpc_id}" \
-        --query "'SecurityGroups[0].GroupId'")
+        --query "'SecurityGroups[0].GroupId'")"
 
     p6_return_str "$sg_id"
 }
@@ -97,10 +97,10 @@ p6_aws_svc_ec2_sg_id_from_sg_tag() {
 p6_aws_svc_ec2_sg_id_from_instance_id() {
     local instance_id="$1"
 
-    local sg_id=$(p6_aws_cli_cmd ec2 describe-instances \
+    local sg_id="$(p6_aws_cli_cmd ec2 describe-instances \
             --instance-ids "$instance_id" \
             --query "Reservations[0].Instances[0].SecurityGroups[0].GroupId" \
-            --output text)
+            --output text)"
 
     p6_return_str "$sg_id"
 }
@@ -122,7 +122,7 @@ p6_aws_svc_ec2_sg_id_from_instance_id() {
 p6_aws_svc_ec2_sg_id_from_instance_tag() {
     local tag="$1"
 
-    local instance_id=$(p6_aws_svc_ec2_instance_id_from_name_tag "$tag")
+    local instance_id="$(p6_aws_svc_ec2_instance_id_from_name_tag "$tag")"
     p6_aws_svc_ec2_sg_id_from_instance_id "$instance_id"
 
     p6_return_str "$sg_id"

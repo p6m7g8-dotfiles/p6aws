@@ -44,11 +44,11 @@ p6_aws_svc_ec2_user_from_ami_name() {
 p6_aws_svc_ec2_ami_id_from_instance_id() {
 	local instance_id="$1"
 
-	local ami_id=$(
+	local ami_id="$(
 		p6_aws_cli_cmd ec2 describe-instances \
 			--output text \
 			--instance-ids "$instance_id" \
-			--query "'Reservations[0].Instances[0].ImageId'")
+			--query "'Reservations[0].Instances[0].ImageId'")"
 
 	p6_return_str "$ami_id"
 }
@@ -69,12 +69,12 @@ p6_aws_svc_ec2_ami_id_from_instance_id() {
 p6_aws_svc_ec2_ami_name_from_instance_id() {
 	local instance_id="$1"
 
-	local ami_id=$(p6_aws_svc_ec2_ami_id_from_instance_id "$instance_id")
+	local ami_id="$(p6_aws_svc_ec2_ami_id_from_instance_id "$instance_id")"
 
-	local ami_name=$(p6_aws_cli_cmd ec2 describe-images \
+	local ami_name="$(p6_aws_cli_cmd ec2 describe-images \
 			--output text \
 			--image-ids "$ami_id" \
-			--query "'Images[0].Name'")
+			--query "'Images[0].Name'")"
 
 	p6_return_str "$ami_name"
 }
@@ -91,7 +91,7 @@ p6_aws_svc_ec2_ami_name_from_instance_id() {
 ######################################################################
 p6_aws_svc_ec2_amis_mine_list() {
 
-	local tag_name=$(p6_aws_cli_jq_tag_name_get)
+	local tag_name="$(p6_aws_cli_jq_tag_name_get)"
 
 	p6_aws_cli_cmd ec2 describe-images \
 		--output text \
@@ -114,7 +114,7 @@ p6_aws_svc_ec2_amis_mine_list() {
 ######################################################################
 p6_aws_svc_ec2_amis_list() {
 
-	local tag_name=$(p6_aws_cli_jq_tag_name_get)
+	local tag_name="$(p6_aws_cli_jq_tag_name_get)"
 
 	p6_aws_cli_cmd ec2 describe-images \
 		--output text \
@@ -140,14 +140,14 @@ p6_aws_svc_ec2_amis_list() {
 p6_aws_svc_ec2_ami_find_id() {
 	local glob="$1"
 
-	local ami_id=$(aws ec2 describe-images \
+	local ami_id="$(aws ec2 describe-images \
 		--output text \
 		--filters "Name=name,Values=$glob" \
 		--query "Images[*].[Name,ImageId]" |
 		p6_filter_sort_by_column 1 |
 		p6_filter_row_last 1 |
 		p6_filter_extract_after "ami-" | p6_filter_translate_start_to_arg "ami-"
-	)
+	)"
 
 	p6_return_str "$ami_id"
 }
@@ -164,7 +164,7 @@ p6_aws_svc_ec2_ami_find_id() {
 ######################################################################
 p6_aws_svc_ec2_ami_find_freebsd_15_current() {
 
-	local ami_id=$(p6_aws_svc_ec2_ami_find_id "*FreeBSD 15.0-CURRENT-arm64-* small UFS")
+	local ami_id="$(p6_aws_svc_ec2_ami_find_id "*FreeBSD 15.0-CURRENT-arm64-* small UFS")"
 
 	p6_return_str "$ami_id"
 }
@@ -181,12 +181,12 @@ p6_aws_svc_ec2_ami_find_freebsd_15_current() {
 ######################################################################
 p6_aws_svc_ec2_ami_find_amazon2_latest() {
 
-	local ami_id=$(p6_aws_cli_cmd ec2 describe-images \
+	local ami_id="$(p6_aws_cli_cmd ec2 describe-images \
 		--output text \
 		--query "'Images[].[ImageId]'" \
 		--filters "'Name=name,Values=amzn2-ami-hvm-*gp2'" |
 		p6_filter_sort_reverse_by_column 1 |
-		p6_filter_row_last 1)
+		p6_filter_row_last 1)"
 
 	p6_return_str "$ami_id"
 }
