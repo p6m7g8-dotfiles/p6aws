@@ -5,7 +5,7 @@ main() {
     . "${P6_DFZ_SRC_P6M7G8_DOTFILES_DIR:-..}/p6common/lib/_bootstrap.sh"
     p6_bootstrap "${P6_DFZ_SRC_P6M7G8_DOTFILES_DIR:-..}/p6common"
 
-    ROOT=$(cd "$(dirname "$0")/.." && pwd)
+    ROOT=$PWD
 
     . "$ROOT/init.zsh"
 
