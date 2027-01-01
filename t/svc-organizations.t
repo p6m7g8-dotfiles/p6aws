@@ -31,7 +31,7 @@ case "$1 $2" in
         echo "An error occurred (AccessDenied) when calling the AssumeRole operation" >&2
         exit 255
     fi
-    echo '{"Credentials":{"AccessKeyId":"AKIASTUB","SecretAccessKey":"STUBSECRET","SessionToken":"STUBTOKEN","Expiration":"2030-01-01T00:00:00Z"}}'
+    echo '{"Credentials":{"AccessKeyId":"AKIASTUB","SecretAccessKey":"STUBSECRET","SessionToken":"STUBTOKEN","Expiration":"2030-01-01T00:00:00Z"}}' # pragma: allowlist secret
     ;;
 *)
     echo "stub aws: unexpected call: $*" >&2
@@ -64,7 +64,7 @@ STUB
     (
         export STUB_AWS_ASSUME="fail"
         export AWS_ACCESS_KEY_ID="CURR"
-        export AWS_SECRET_ACCESS_KEY="CURR_SECRET"
+        export AWS_SECRET_ACCESS_KEY="CURR_SECRET" # pragma: allowlist secret
         export AWS_SESSION_TOKEN="CURR_TOKEN"
 
         p6_aws_svc_organizations_sts_github_su "111111111111" >/dev/null 2>&1
@@ -80,7 +80,7 @@ STUB
     (
         export STUB_AWS_ASSUME="ok"
         export AWS_ACCESS_KEY_ID="CURR"
-        export AWS_SECRET_ACCESS_KEY="CURR_SECRET"
+        export AWS_SECRET_ACCESS_KEY="CURR_SECRET" # pragma: allowlist secret
         export AWS_SESSION_TOKEN="CURR_TOKEN"
 
         p6_aws_svc_organizations_sts_github_su "prod" >/dev/null 2>&1
