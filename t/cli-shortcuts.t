@@ -2,8 +2,13 @@
 
 main() {
 
-    . ../p6common/lib/_bootstrap.sh
-    p6_bootstrap "../p6common"
+    # The harness runs from the repo root; CI checks p6common out at ./p6common
+    local p6common_dir
+    p6common_dir="$(pwd)/p6common"
+    [ -d "$p6common_dir" ] || p6common_dir="$(pwd)/../p6common"
+
+    . "$p6common_dir/lib/_bootstrap.sh"
+    p6_bootstrap "$p6common_dir"
 
     . lib/env/active.sh
     . lib/env/source.sh
