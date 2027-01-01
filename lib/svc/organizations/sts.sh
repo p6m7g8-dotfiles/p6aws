@@ -73,6 +73,11 @@ p6_aws_svc_organizations_sts_local_su() {
   *) account_id=$(p6_aws_svc_organizations_account_id_from_account_name "$account_name_or_account_id") ;;
   esac
 
+  if p6_string_blank "$account_id"; then
+    p6_error "no active account found for: $account_name_or_account_id"
+    return 1
+  fi
+
   local role_session_name="p6cli"
   local new_arn
   new_arn="arn:aws:iam::${account_id}:role/OrganizationAccountAccessRole"
@@ -97,7 +102,7 @@ p6_aws_svc_organizations_sts_run_as() {
   local account_name_or_account_id="$1"
   shift 1
 
-  p6_aws_svc_organizations_sts_su "$account_name_or_account_id"
+  p6_aws_svc_organizations_sts_su "$account_name_or_account_id" || return 1
 
   p6_run_yield "$*"
 
@@ -126,14 +131,27 @@ p6_aws_svc_organizations_sts_github_su() {
   *) account_id=$(p6_aws_svc_organizations_account_id_from_account_name "$account_name_or_account_id") ;;
   esac
 
+  if p6_string_blank "$account_id"; then
+    p6_error "no active account found for: $account_name_or_account_id"
+    return 1
+  fi
+
   local role_session_name="p6cli-github"
   local new_arn
   new_arn="arn:aws:iam::${account_id}:role/OrganizationAccountAccessRole"
 
-  local json=$(p6_aws_cli_cmd sts assume-role --role-arn "$new_arn" --role-session-name "$role_session_name")
+  local json
+  if ! json=$(p6_aws_cli_cmd sts assume-role --role-arn "$new_arn" --role-session-name "$role_session_name"); then
+    p6_error "sts assume-role failed for $new_arn"
+    return 1
+  fi
   local access_key_id=$(p6_echo "$json" | p6_json_eval -r ".Credentials.AccessKeyId")
   local secret_access_key=$(p6_echo "$json" | p6_json_eval -r ".Credentials.SecretAccessKey")
   local session_token=$(p6_echo "$json" | p6_json_eval -r ".Credentials.SessionToken")
+  if p6_string_blank "$access_key_id" || p6_string_blank "$secret_access_key" || p6_string_blank "$session_token"; then
+    p6_error "sts assume-role returned no credentials for $new_arn"
+    return 1
+  fi
 
   export PRIOR_AWS_ACCESS_KEY_ID=$AWS_ACCESS_KEY_ID
   export PRIOR_AWS_SECRET_ACCESS_KEY=$AWS_SECRET_ACCESS_KEY

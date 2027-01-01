@@ -158,7 +158,8 @@ p6_aws_svc_organizations_account_id_from_account_name() {
   account_name=$(p6_echo "$account_name" | p6_filter_strip_double_quote)
 
   local new_account_id
-  new_account_id=$(p6_aws_svc_organizations_accounts_list_active | p6_filter_row_select " ${account_name}$" | p6_filter_column_pluck 1)
+  # list columns (tab separated): Id Status JoinedMethod Arn Name Email; match Name (column 5) exactly
+  new_account_id=$(p6_aws_svc_organizations_accounts_list_active | awk -F'\t' -v name="$account_name" '$5 == name { print $1; exit }')
 
   p6_return_aws_account_id "$new_account_id"
 }
@@ -179,7 +180,9 @@ p6_aws_svc_organizations_account_id_from_account_name() {
 p6_aws_svc_organizations_account_name_from_account_id() {
   local account_id="$1"
 
-  local account_name=$(p6_aws_svc_organizations_accounts_list_active | p6_filter_row_select "^${account_id} " | p6_filter_column_pluck 5)
+  # list columns (tab separated): Id Status JoinedMethod Arn Name Email; match Id (column 1), return Name (column 5)
+  local account_name
+  account_name=$(p6_aws_svc_organizations_accounts_list_active | awk -F'\t' -v id="$account_id" '$1 == id { print $5; exit }')
 
   p6_return_str "$account_name"
 }

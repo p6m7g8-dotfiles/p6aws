@@ -16,7 +16,10 @@ p6_aws_svc_sts_role_assume() {
 
     local json
 
-    json=$(p6_aws_cli_cmd sts assume-role --role-arn "$role_arn" --role-session-name "$role_session_name")
+    if ! json=$(p6_aws_cli_cmd sts assume-role --role-arn "$role_arn" --role-session-name "$role_session_name"); then
+        p6_error "sts assume-role failed for $role_arn"
+        return 1
+    fi
 
     p6_aws_svc_sts_role_credentials_on "$json" "$role_arn" "$role_session_name" "sts"
 
